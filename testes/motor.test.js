@@ -117,6 +117,24 @@ test('Preço que já inclui CBS e IBS', () => {
   assert.equal(b, R('10000.00'));
 });
 
+test('Honorário por hora: conversão para o mês e de volta', () => {
+  assert.equal(M.mensalDeHoras(R('100.00'), 16000n), R('16000.00'));
+  assert.equal(M.mensalDeHoras(R('99.99'), 8750n), R('8749.13'));   // 8.749,125 arredonda para cima
+  assert.equal(M.porHora(R('16000.00'), 16000n), R('100.00'));
+  assert.equal(M.porHora(R('10000.00'), 17600n), R('56.82'));
+});
+
+test('Honorário por hora: menor valor da hora que garante o líquido', () => {
+  const cenarios = [base26, base27, { ...base26, dependentes: 2, iss: { modo: 'fixo', anual: R('987.65'), meses: 7 } },
+    { ...base27, iss: { modo: 'percentual', aliquota: M.taxa('5') } }];
+  for (const c of cenarios) for (const horas of [100n, 2000n, 8750n, 16000n, 17600n]) for (const alvo of ['1500.00', '4490.00', '5000.00', '7000.00', '16000.00']) {
+    const h = M.brutoHoraParaLiquido(R(alvo), horas, c, P);
+    const liquido = (x) => M.calcular(M.mensalDeHoras(x, horas), c, P).liquidoFinal;
+    assert.ok(liquido(h) >= R(alvo), `${alvo} em ${horas}`);
+    assert.ok(liquido(h - 1n) < R(alvo), `${alvo} em ${horas}: há valor menor`);
+  }
+});
+
 test('Identidades contábeis', () => {
   const r = M.calcular(R('12345.67'), { ...base27, iss: { modo: 'percentual', aliquota: M.taxa('3') } }, P);
   assert.equal(r.bruto, r.honorarioRecebido + r.inss.valor + r.irrf.valor + r.issRetido);

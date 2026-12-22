@@ -1,6 +1,6 @@
 # Calculadora para autônomo
 
-Calcula honorários de consultor individual contratado como pessoa física. Parte do líquido combinado e chega ao valor bruto do contrato, ou faz o caminho inverso. Considera a contribuição ao Instituto Nacional do Seguro Social (INSS) retida e patronal, o Imposto de Renda Retido na Fonte (IRRF), o Imposto sobre Serviços (ISS), a Contribuição sobre Bens e Serviços (CBS) e o Imposto sobre Bens e Serviços (IBS).
+Calcula honorários de consultor individual contratado como pessoa física. Parte do líquido combinado e chega ao valor bruto do contrato, ou faz o caminho inverso. O honorário pode ser informado por mês ou por hora. Considera a contribuição ao Instituto Nacional do Seguro Social (INSS) retida e patronal, o Imposto de Renda Retido na Fonte (IRRF), o Imposto sobre Serviços (ISS), a Contribuição sobre Bens e Serviços (CBS) e o Imposto sobre Bens e Serviços (IBS).
 
 É uma página estática: não tem servidor, banco de dados nem coleta de dados.
 

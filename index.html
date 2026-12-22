@@ -38,10 +38,21 @@
         <label><input type="radio" name="sentido" id="sentidoBruto" value="bruto"><span>Líquido, a partir do bruto</span></label>
       </fieldset>
 
+      <fieldset class="alternador">
+        <legend>O honorário é combinado por</legend>
+        <label><input type="radio" name="base" id="baseMes" value="mes" checked><span>Mês</span></label>
+        <label><input type="radio" name="base" id="baseHora" value="hora"><span>Hora</span></label>
+      </fieldset>
+
       <div class="campo destaque">
         <label for="valor" id="rotuloValor">Honorário líquido mensal desejado</label>
         <div class="moeda"><span>R$</span><input id="valor" data-moeda inputmode="numeric" value="10.000,00"></div>
       </div>
+      <div class="par" id="blocoHoras" hidden>
+        <div class="campo"><label for="horas">Horas trabalhadas no mês</label><input id="horas" type="number" min="1" max="744" step="0.5" inputmode="decimal" value="160"></div>
+        <div class="campo"><label for="mesesContrato">Duração do contrato em meses</label><input id="mesesContrato" type="number" min="1" max="120" step="1" inputmode="numeric" value="12"></div>
+      </div>
+      <p class="ajuda" id="ajudaHoras" hidden>Exemplo: 40 horas por semana, em quatro semanas, são 160 horas no mês.</p>
       <label class="opcao" id="linhaPreco" hidden><input type="checkbox" id="precoComConsumo"> Este valor já inclui CBS e IBS</label>
 
       <div class="par">
@@ -95,7 +106,13 @@
       <div id="painel">
         <p class="rotulo" id="rotuloPrincipal">Valor bruto do consultor</p>
         <p class="principal" id="principal"></p>
+        <p class="conta" id="conta" hidden></p>
         <dl class="trio" id="trio"></dl>
+        <div id="equivalencia" hidden>
+          <h2>Por hora, por mês e no contrato</h2>
+          <div class="rolagem"><table class="equivale" id="tabelaHoras"></table></div>
+          <p class="nota" id="notaHoras"></p>
+        </div>
         <h2>Composição do custo para o contratante</h2>
         <div id="barras"></div>
         <button type="button" id="copiar">Copiar resumo</button>

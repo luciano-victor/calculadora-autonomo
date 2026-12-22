@@ -42,7 +42,7 @@ input:not([type=radio]):not([type=checkbox]),select{width:100%;min-height:46px;p
 .destaque input{font-size:26px!important;font-weight:600!important;min-height:60px!important;padding-left:56px!important}.destaque .moeda span{font-size:20px}
 .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
 .ajuda{font-size:14px;color:var(--mudo);margin-top:6px;line-height:1.45}
-#ajudaMeses{margin-top:-12px}
+#ajudaMeses,#ajudaHoras{margin-top:-12px}
 .opcao{display:flex;gap:10px;align-items:center;font-size:15px;min-height:28px;margin-top:-8px}
 .opcao input{width:20px;height:20px;accent-color:var(--navy);flex:none}
 details{border-block:1px solid var(--fio)}summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:46px}
@@ -53,6 +53,7 @@ button:hover{background:var(--papel2)}
 .resultado{background:var(--navy);color:var(--papel);padding:32px 30px}
 .rotulo{font-size:16px;color:#d8dde5}
 .principal{font:700 clamp(38px,5.6vw,58px)/1.05 'PT Serif',Cambria,Georgia,serif;margin:6px 0 24px;font-variant-numeric:tabular-nums}
+.conta{margin:-14px 0 24px;color:#d8dde5;font-size:16px;font-variant-numeric:tabular-nums}
 .trio{margin:0 0 30px;border-top:1px solid var(--bronze-claro)}
 .trio div{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid #35496a}
 .trio dt{line-height:1.35}.trio dd{margin:0;flex:none;font-weight:600;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -63,6 +64,11 @@ button:hover{background:var(--papel2)}
 .barra i{grid-column:1/-1;height:9px;background:#2a4265;display:block}.barra i b{display:block;height:100%;background:var(--bronze-claro)}
 .barra:first-child i b{background:var(--papel)}
 .resultado button{border-color:var(--bronze-claro);color:var(--papel);margin-top:14px}.resultado button:hover{background:var(--navy2)}
+#equivalencia{margin-bottom:30px}.rolagem{overflow-x:auto}
+.equivale{font-size:14.5px}.equivale th{text-align:right;font-weight:600;color:#d8dde5;padding:0 0 8px 12px;vertical-align:bottom;line-height:1.3}.equivale th:first-child{text-align:left;padding-left:0}
+.equivale td{border-color:#35496a;padding:9px 0}.equivale td:not(:first-child){text-align:right;white-space:nowrap;font-weight:600;padding-left:12px;font-variant-numeric:tabular-nums}
+.equivale tr.soma td{border-top:1px solid var(--bronze-claro);border-bottom:1px solid var(--bronze-claro);font-size:14.5px;font-weight:700}
+.nota{color:#c3cbd7;font-size:13.5px;line-height:1.45;margin-top:10px}
 .mensagem{font-size:18px}
 #avisos p{border:1px solid var(--bronze);border-top:0;background:var(--papel2);padding:13px 18px;font-size:15px}
 .memoria,.base{margin-top:48px}.memoria h2{margin-bottom:20px}
@@ -78,8 +84,8 @@ tr.soma td{border-top:2px solid var(--navy);border-bottom:0;font-weight:700;font
 a{color:var(--bronze-esc);text-underline-offset:3px}
 footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;border-bottom:6px solid var(--bronze)}footer p+p{margin-top:8px}footer p{max-width:90ch}
 @media(max-width:820px){.quadro,.duas{grid-template-columns:minmax(0,1fr)}form{padding:22px 18px}.resultado{padding:26px 18px}}
-@media(max-width:440px){.trio dd{font-size:17px}.trio .soma dd{font-size:20px}.par{grid-template-columns:minmax(0,1fr)}.nome{font-size:18px}.assinatura{font-size:9px}}
-@media print{form,#copiar,.base{display:none}.quadro{display:block}.resultado{background:none;color:var(--navy)}.rotulo,.trio small{color:var(--mudo)}}
+@media(max-width:440px){.equivale,.equivale tr.soma td{font-size:13px}.equivale th,.equivale td:not(:first-child){padding-left:8px}.trio dd{font-size:17px}.trio .soma dd{font-size:20px}.par{grid-template-columns:minmax(0,1fr)}.nome{font-size:18px}.assinatura{font-size:9px}}
+@media print{form,#copiar,.base{display:none}.quadro{display:block}.resultado{background:none;color:var(--navy)}.rotulo,.conta,.nota,.equivale th,.trio small{color:var(--mudo)}}
 </style>
 </head>
 <body>
@@ -108,10 +114,21 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
         <label><input type="radio" name="sentido" id="sentidoBruto" value="bruto"><span>Líquido, a partir do bruto</span></label>
       </fieldset>
 
+      <fieldset class="alternador">
+        <legend>O honorário é combinado por</legend>
+        <label><input type="radio" name="base" id="baseMes" value="mes" checked><span>Mês</span></label>
+        <label><input type="radio" name="base" id="baseHora" value="hora"><span>Hora</span></label>
+      </fieldset>
+
       <div class="campo destaque">
         <label for="valor" id="rotuloValor">Honorário líquido mensal desejado</label>
         <div class="moeda"><span>R$</span><input id="valor" data-moeda inputmode="numeric" value="10.000,00"></div>
       </div>
+      <div class="par" id="blocoHoras" hidden>
+        <div class="campo"><label for="horas">Horas trabalhadas no mês</label><input id="horas" type="number" min="1" max="744" step="0.5" inputmode="decimal" value="160"></div>
+        <div class="campo"><label for="mesesContrato">Duração do contrato em meses</label><input id="mesesContrato" type="number" min="1" max="120" step="1" inputmode="numeric" value="12"></div>
+      </div>
+      <p class="ajuda" id="ajudaHoras" hidden>Exemplo: 40 horas por semana, em quatro semanas, são 160 horas no mês.</p>
       <label class="opcao" id="linhaPreco" hidden><input type="checkbox" id="precoComConsumo"> Este valor já inclui CBS e IBS</label>
 
       <div class="par">
@@ -165,7 +182,13 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
       <div id="painel">
         <p class="rotulo" id="rotuloPrincipal">Valor bruto do consultor</p>
         <p class="principal" id="principal"></p>
+        <p class="conta" id="conta" hidden></p>
         <dl class="trio" id="trio"></dl>
+        <div id="equivalencia" hidden>
+          <h2>Por hora, por mês e no contrato</h2>
+          <div class="rolagem"><table class="equivale" id="tabelaHoras"></table></div>
+          <p class="nota" id="notaHoras"></p>
+        </div>
         <h2>Composição do custo para o contratante</h2>
         <div id="barras"></div>
         <button type="button" id="copiar">Copiar resumo</button>
@@ -462,7 +485,22 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
     return lo;
   }
 
-  return { escalar, centavos, taxa, vigencia, irrf, normalizar, calcular, brutoParaLiquido, brutoDePrecoComConsumo };
+  /* ---------- Honorário por hora ---------- */
+  /* As horas do mês vêm em centésimos: 87,5 horas = 8750n. */
+  const mensalDeHoras = (valorHora, horas) => dividirMeioAcima(valorHora * horas, 100n);
+  const porHora = (valorMensal, horas) => dividirMeioAcima(valorMensal * 100n, horas);
+
+  /** Menor valor bruto por hora, em centavos inteiros, que garante o líquido mensal desejado.
+   *  O contrato fixa o valor da hora, então o bruto do mês tem de ser hora x quantidade. */
+  function brutoHoraParaLiquido(liquido, horas, entrada, parametros) {
+    if (horas <= 0n) throw new Error('Informe as horas do mês');
+    const b = brutoParaLiquido(liquido, entrada, parametros);
+    let h = max(1n, b * 100n / horas);
+    while (calcular(mensalDeHoras(h, horas), entrada, parametros).liquidoFinal < liquido) h++;
+    return h;
+  }
+
+  return { escalar, centavos, taxa, vigencia, irrf, normalizar, calcular, brutoParaLiquido, brutoDePrecoComConsumo, mensalDeHoras, porHora, brutoHoraParaLiquido };
 });
 </script>
 <script>
@@ -499,6 +537,8 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
     const n = parseInt($(id).value, 10);
     return Number.isNaN(n) ? padrao : Math.min(maior, Math.max(menor, n));
   };
+  const lerHoras = () => { const n = parseFloat($('horas').value); return n > 0 ? BigInt(Math.round(n * 100)) : 0n; }; // em centésimos
+  const textoHoras = (h) => String(Number(h) / 100).replace('.', ',') + (h === 100n ? ' hora' : ' horas');
   const cel = (tag, texto, filhos) => { const x = document.createElement(tag); if (texto != null) x.textContent = texto; (filhos || []).forEach((f) => x.append(f)); return x; };
 
   /* ---------- Leitura do formulário ---------- */
@@ -537,7 +577,42 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
     return partes.join(' ');
   }
 
-  function desenhar(r, e, sentido) {
+  /* "R$ 100,00 por hora x 160 horas", ou "cerca de" quando o mês não é múltiplo exato da hora. */
+  function contaDaHora(valorMensal, valorHora, horas) {
+    const exato = M.mensalDeHoras(valorHora, horas) === valorMensal;
+    return (exato ? '' : 'Cerca de ') + reais(valorHora) + ' por hora × ' + textoHoras(horas);
+  }
+
+  function desenharHoras(r, e, h, sentido, alvo) {
+    $('equivalencia').hidden = $('conta').hidden = !h;
+    if (!h) return;
+    const hora = (mensal) => M.porHora(mensal, h.horas), meses = BigInt(h.meses);
+    const brutoHora = h.brutoHora || hora(r.bruto), patronalHora = hora(r.patronal);
+    const principal = sentido === 'liquido' ? r.bruto : r.liquidoFinal;
+    $('conta').textContent = contaDaHora(principal, sentido === 'liquido' ? brutoHora : hora(r.liquidoFinal), h.horas);
+    const dados = [
+      ['Valor bruto do consultor', brutoHora, r.bruto],
+      ['INSS patronal', patronalHora, r.patronal],
+      ['Valor total do gasto', brutoHora + patronalHora, r.gastoTotal, true],
+      r.consumo.total > 0n && ['Gasto total com CBS e IBS', hora(r.custoContratante), r.custoContratante],
+      ['Líquido que fica com você', hora(r.liquidoFinal), r.liquidoFinal]
+    ].filter(Boolean);
+    const titulo = cel('tr', null, ['Em R$', 'Hora', 'Mês', h.meses === 1 ? '1 mês' : h.meses + ' meses'].map((t) => { const x = cel('th', t); x.scope = 'col'; return x; }));
+    $('tabelaHoras').replaceChildren(titulo, ...dados.map(([nome, vHora, vMes, soma]) => {
+      const tr = cel('tr', null, [cel('td', nome), cel('td', numero(vHora)), cel('td', numero(vMes)), cel('td', numero(vMes * meses))]);
+      if (soma) tr.className = 'soma';
+      return tr;
+    }));
+    const [ano, mes] = e.competencia.split('-').map(Number), ultimoMes = ano * 12 + mes - 1 + h.meses - 1;
+    const futura = !r.vigencia.consumo.cobrado && e.perfilConsumo !== 'naoContribuinte'
+      && P.vigencias.find((x) => { const [a, m] = x.inicio.split('-').map(Number); return x.consumo.cobrado && a * 12 + m - 1 <= ultimoMes && x.inicio > e.competencia; });
+    const sobra = sentido === 'liquido' ? r.liquidoFinal - alvo : 0n;
+    $('notaHoras').textContent = (sobra > 0n ? 'O bruto da hora foi arredondado para cima, ao centavo, para garantir o líquido. Por isso sobram ' + reais(sobra) + ' no mês. ' : '')
+      + 'Os valores por hora são arredondados. O total do contrato repete o mês calculado, com as mesmas horas e regras.'
+      + (futura ? ' O contrato avança sobre ' + futura.inicio.slice(0, 4) + ', quando CBS e IBS passam a ser cobrados: eles não estão neste total.' : '');
+  }
+
+  function desenhar(r, e, sentido, h) {
     const v = r.vigencia, a = r.consumo.aliquotas, temFixo = e.iss.modo === 'fixo' && r.provisaoIss > 0n;
     $('rotuloPrincipal').textContent = sentido === 'liquido' ? 'Valor bruto do consultor' : 'Líquido que fica com você';
     $('principal').textContent = reais(sentido === 'liquido' ? r.bruto : r.liquidoFinal);
@@ -566,7 +641,7 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
     }));
 
     linhas($('tabelaLiquido'), [
-      ['Valor bruto', '', reais(r.bruto)],
+      ['Valor bruto', h ? contaDaHora(r.bruto, h.brutoHora || M.porHora(r.bruto, h.horas), h.horas) + '.' : '', reais(r.bruto)],
       ['INSS retido', pct(v.inss.segurado) + ' sobre ' + reais(r.inss.base) + (r.inss.noTeto ? ', limitado ao teto.' : '.'), '- ' + reais(r.inss.valor)],
       ['Imposto de renda retido', notaIrrf(r, e), '- ' + reais(r.irrf.valor)],
       e.iss.modo === 'percentual' && ['ISS retido', pct((Number(e.iss.aliquota) / 1e6).toFixed(2)) + ' sobre o valor bruto.', '- ' + reais(r.issRetido)],
@@ -604,33 +679,40 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
   let ultimo = null;
   function atualizar() {
     const sentido = marcado('sentido'), iss = marcado('iss'), e = lerEntrada();
-    const cobrado = M.vigencia(P, e.competencia).consumo.cobrado;
-    $('rotuloValor').textContent = sentido === 'liquido' ? 'Honorário líquido mensal desejado' : 'Valor mensal do contrato';
+    const cobrado = M.vigencia(P, e.competencia).consumo.cobrado, porHora = marcado('base') === 'hora', horas = lerHoras();
+    $('rotuloValor').textContent = sentido === 'liquido' ? 'Honorário líquido ' + (porHora ? 'por hora' : 'mensal') + ' desejado'
+      : porHora ? 'Valor bruto por hora' : 'Valor mensal do contrato';
+    $('blocoHoras').hidden = $('ajudaHoras').hidden = !porHora;
     $('linhaPreco').hidden = sentido === 'liquido' || !cobrado || e.perfilConsumo === 'naoContribuinte';
     $('blocoIssFixo').hidden = $('ajudaMeses').hidden = iss !== 'fixo';
     $('blocoIssPercentual').hidden = iss !== 'percentual';
     $('ajudaPerfil').textContent = PERFIL[e.perfilConsumo];
 
-    const valor = lerMoeda('valor');
+    const digitado = lerMoeda('valor'), horasOk = !porHora || (horas > 0n && horas <= 74400n);
+    const valor = porHora ? M.mensalDeHoras(digitado, horas) : digitado; // daqui em diante, tudo é mensal
     const grande = valor > 100000000000n;
-    const ok = valor > 0n && !grande && (iss !== 'percentual' || e.iss.aliquota <= 10000000n);
+    const ok = horasOk && valor > 0n && !grande && (iss !== 'percentual' || e.iss.aliquota <= 10000000n);
     $('painel').hidden = $('memoria').hidden = !ok; $('mensagem').hidden = ok; ultimo = null;
     if (!ok) {
       $('avisos').replaceChildren();
-      $('mensagem').textContent = grande ? 'O valor informado é alto demais para um honorário mensal. Confira os dígitos.' : valor > 0n ? 'A alíquota de ISS não passa de 5%. Confira o valor informado.' : 'Informe um valor para ver o cálculo.';
+      $('mensagem').textContent = !horasOk ? 'Informe quantas horas serão trabalhadas no mês, até 744.' : grande ? 'O valor informado é alto demais para um honorário mensal. Confira os dígitos.' : valor > 0n ? 'A alíquota de ISS não passa de 5%. Confira o valor informado.' : 'Informe um valor para ver o cálculo.';
       return;
     }
-    const bruto = sentido === 'liquido' ? M.brutoParaLiquido(valor, e, P)
-      : !$('linhaPreco').hidden && $('precoComConsumo').checked ? M.brutoDePrecoComConsumo(valor, e, P) : valor;
-    ultimo = { r: M.calcular(bruto, e, P), e };
-    desenhar(ultimo.r, e, sentido);
+    const comConsumo = !$('linhaPreco').hidden && $('precoComConsumo').checked;
+    const h = porHora ? { horas, meses: lerInteiro('mesesContrato', 1, 1, 120), brutoHora: sentido === 'liquido' ? M.brutoHoraParaLiquido(valor, horas, e, P) : comConsumo ? null : digitado } : null;
+    const bruto = h && h.brutoHora ? M.mensalDeHoras(h.brutoHora, horas) : sentido === 'liquido' ? M.brutoParaLiquido(valor, e, P)
+      : comConsumo ? M.brutoDePrecoComConsumo(valor, e, P) : valor;
+    ultimo = { r: M.calcular(bruto, e, P), e, h };
+    desenhar(ultimo.r, e, sentido, h);
+    desenharHoras(ultimo.r, e, h, sentido, valor);
     guardar();
   }
 
   function resumo() {
     const texto = (id) => [...$(id).rows].map((tr) => tr.cells[0].firstChild.textContent + ': ' + tr.cells[1].textContent.replace(/\u00a0/g, ' ')).join('\n');
     const [ano, mes] = ultimo.e.competencia.split('-');
-    return ['Honorários de consultor individual, ' + MESES[mes - 1] + ' de ' + ano, '', texto('tabelaLiquido'), '', texto('tabelaCusto'), '', 'Simulação informativa. Calculadora para autônomo, Luciano Victor.'].join('\n');
+    const horas = ultimo.h ? ['', ...[...$('tabelaHoras').rows].slice(1).map((tr) => { const c = [...tr.cells].map((x) => x.textContent); return c[0] + ': R$ ' + c[1] + ' por hora, R$ ' + c[2] + ' no mês (' + textoHoras(ultimo.h.horas) + '), R$ ' + c[3] + ' em ' + $('tabelaHoras').rows[0].cells[3].textContent; })] : [];
+    return ['Honorários de consultor individual, ' + MESES[mes - 1] + ' de ' + ano, ...horas, '', texto('tabelaLiquido'), '', texto('tabelaCusto'), '', 'Simulação informativa. Calculadora para autônomo, Luciano Victor.'].join('\n');
   }
 
   /* Os campos sobrevivem a um recarregamento da página, só nesta aba. */
@@ -659,6 +741,10 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
   $('formulario').addEventListener('input', (ev) => {
     const c = ev.target;
     if (c.dataset.moeda !== undefined) { const d = c.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 15); c.value = d ? numero(BigInt(d)) : ''; }
+    if (c.name === 'base' && lerHoras() > 0n) { // troca a unidade sem mudar o honorário informado
+      const v = lerMoeda('valor'), novo = c.value === 'hora' ? M.porHora(v, lerHoras()) : M.mensalDeHoras(v, lerHoras());
+      $('valor').value = novo > 0n ? numero(novo) : '';
+    }
     if (c.id === 'competencia') $('teto').value = tetoLegal();
     atualizar();
   });

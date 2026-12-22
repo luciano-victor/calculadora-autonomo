@@ -191,5 +191,20 @@
     return lo;
   }
 
-  return { escalar, centavos, taxa, vigencia, irrf, normalizar, calcular, brutoParaLiquido, brutoDePrecoComConsumo };
+  /* ---------- Honorário por hora ---------- */
+  /* As horas do mês vêm em centésimos: 87,5 horas = 8750n. */
+  const mensalDeHoras = (valorHora, horas) => dividirMeioAcima(valorHora * horas, 100n);
+  const porHora = (valorMensal, horas) => dividirMeioAcima(valorMensal * 100n, horas);
+
+  /** Menor valor bruto por hora, em centavos inteiros, que garante o líquido mensal desejado.
+   *  O contrato fixa o valor da hora, então o bruto do mês tem de ser hora x quantidade. */
+  function brutoHoraParaLiquido(liquido, horas, entrada, parametros) {
+    if (horas <= 0n) throw new Error('Informe as horas do mês');
+    const b = brutoParaLiquido(liquido, entrada, parametros);
+    let h = max(1n, b * 100n / horas);
+    while (calcular(mensalDeHoras(h, horas), entrada, parametros).liquidoFinal < liquido) h++;
+    return h;
+  }
+
+  return { escalar, centavos, taxa, vigencia, irrf, normalizar, calcular, brutoParaLiquido, brutoDePrecoComConsumo, mensalDeHoras, porHora, brutoHoraParaLiquido };
 });
