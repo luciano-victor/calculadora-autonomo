@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora para autônomo</title>
+<meta name="claude:search" content="Calculadora de honorários para consultores individuais no Brasil. Parte do líquido desejado e chega ao valor bruto do contrato, ou o inverso, com INSS retido e patronal, imposto de renda na fonte, ISS, CBS e IBS. Mostra a memória de cálculo com a base legal. Simulador de RPA e de nota de autônomo.">
+<meta name="description" content="Do líquido desejado ao valor bruto do contrato: INSS, IRRF, ISS, CBS e IBS para consultores individuais, com memória de cálculo e base legal.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 7 100 93'%3E%3Cg fill='%230E2747'%3E%3Cpath d='M2 10h96v4H2zM6 14h88v7H6zM18 58h13v24H18zM43.5 46h13v36h-13zM69 34h13v48H69zM6 86h88v7H6zM2 93h96v4H2z'/%3E%3C/g%3E%3Cpath fill='%23B08A4A' d='M8 22.5h84v1.4H8zM8 83.5h84v1.4H8z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600;700&family=PT+Serif:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="miolo">
+    <div class="marca">
+      <svg viewBox="0 7 100 93" aria-hidden="true">
+        <g fill="#0E2747"><rect x="2" y="10" width="96" height="4"/><rect x="6" y="14" width="88" height="7"/><rect x="18" y="58" width="13" height="24"/><rect x="43.5" y="46" width="13" height="36"/><rect x="69" y="34" width="13" height="48"/><rect x="6" y="86" width="88" height="7"/><rect x="2" y="93" width="96" height="4"/></g>
+        <g fill="#B08A4A"><rect x="8" y="22.5" width="84" height="1.4"/><rect x="8" y="83.5" width="84" height="1.4"/></g>
+      </svg>
+      <div><span class="nome">LUCIANO VICTOR</span><span class="assinatura">CONSULTORIA ESTRATÉGICA</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="miolo">
+  <h1>Calculadora para autônomo</h1>
+  <p class="abertura">Honorários de consultor individual contratado como pessoa física: do líquido combinado ao valor do contrato, com todos os encargos.</p>
+
+  <div class="quadro">
+    <form id="formulario" autocomplete="off" novalidate>
+      <fieldset class="alternador">
+        <legend>O que você quer calcular?</legend>
+        <label><input type="radio" name="sentido" id="sentidoLiquido" value="liquido" checked><span>Bruto, a partir do líquido</span></label>
+        <label><input type="radio" name="sentido" id="sentidoBruto" value="bruto"><span>Líquido, a partir do bruto</span></label>
+      </fieldset>
+
+      <div class="campo destaque">
+        <label for="valor" id="rotuloValor">Honorário líquido mensal desejado</label>
+        <div class="moeda"><span>R$</span><input id="valor" data-moeda inputmode="numeric" value="10.000,00"></div>
+      </div>
+      <label class="opcao" id="linhaPreco" hidden><input type="checkbox" id="precoComConsumo"> Este valor já inclui CBS e IBS</label>
+
+      <div class="par">
+        <div class="campo"><label for="competencia">Mês do pagamento</label><select id="competencia"></select></div>
+        <div class="campo"><label for="dependentes">Dependentes no imposto de renda</label><input id="dependentes" type="number" min="0" max="20" step="1" inputmode="numeric" value="0"></div>
+      </div>
+
+      <div class="campo"><label for="contratante">Quem contrata</label>
+        <select id="contratante">
+          <option value="estado">Estado ou Distrito Federal</option>
+          <option value="municipio">Município</option>
+          <option value="uniao">União</option>
+          <option value="outro">Empresa, inclusive estatal</option>
+        </select>
+        <p class="ajuda">Autarquias e fundações públicas seguem o ente a que pertencem.</p></div>
+
+      <div class="campo"><label for="perfilConsumo">Sua situação para CBS e IBS</label>
+        <select id="perfilConsumo">
+          <option value="conselho">Profissão com conselho e redução de 30%</option>
+          <option value="geral">Demais profissões, alíquota cheia</option>
+          <option value="naoContribuinte">Não contribuinte (nanoempreendedor)</option>
+        </select>
+        <p class="ajuda" id="ajudaPerfil"></p></div>
+
+      <fieldset class="alternador">
+        <legend>Como você paga o ISS?</legend>
+        <label><input type="radio" name="iss" id="issFixo" value="fixo" checked><span>Taxa anual</span></label>
+        <label><input type="radio" name="iss" id="issPercentual" value="percentual"><span>Percentual</span></label>
+        <label><input type="radio" name="iss" id="issNenhum" value="nenhum"><span>Não pago</span></label>
+      </fieldset>
+      <div class="par" id="blocoIssFixo">
+        <div class="campo"><label for="issAnual">Valor da taxa no ano</label><div class="moeda"><span>R$</span><input id="issAnual" data-moeda inputmode="numeric" placeholder="0,00"></div></div>
+        <div class="campo"><label for="issMeses">Dividir por quantos meses</label><input id="issMeses" type="number" min="1" max="12" step="1" inputmode="numeric" value="12"></div>
+      </div>
+      <p class="ajuda" id="ajudaMeses">Se o contrato durar menos de 12 meses, use a duração dele para recuperar a taxa inteira.</p>
+      <div class="campo" id="blocoIssPercentual" hidden><label for="issAliquota">Alíquota do município, retida no pagamento (%)</label><input id="issAliquota" data-moeda inputmode="numeric" value="5,00"></div>
+
+      <details>
+        <summary>Situações específicas</summary>
+        <div class="campo"><label for="pensao">Pensão alimentícia judicial paga no mês</label><div class="moeda"><span>R$</span><input id="pensao" data-moeda inputmode="numeric" placeholder="0,00"></div></div>
+        <div class="campo"><label for="outrasFontes">Remuneração do mês em outras fontes que já descontaram INSS</label><div class="moeda"><span>R$</span><input id="outrasFontes" data-moeda inputmode="numeric" placeholder="0,00"></div></div>
+        <div class="campo"><label for="jaPago">Bruto que este contratante já lhe pagou neste mês</label><div class="moeda"><span>R$</span><input id="jaPago" data-moeda inputmode="numeric" placeholder="0,00"></div></div>
+        <div class="campo"><label for="teto">Teto do INSS</label><div class="moeda"><span>R$</span><input id="teto" data-moeda inputmode="numeric"></div>
+          <p class="ajuda">Altere se já houver um valor oficial mais novo.</p></div>
+      </details>
+      <button type="button" id="limpar">Limpar campos</button>
+    </form>
+
+    <section class="resultado" aria-live="polite" aria-label="Resultado">
+      <p id="mensagem" class="mensagem" hidden></p>
+      <div id="painel">
+        <p class="rotulo" id="rotuloPrincipal">Valor bruto do contrato</p>
+        <p class="principal" id="principal"></p>
+        <dl class="trio" id="trio"></dl>
+        <h2>Composição do custo para o contratante</h2>
+        <div id="barras"></div>
+        <button type="button" id="copiar">Copiar resumo</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="avisos"></div>
+
+  <section class="memoria" id="memoria">
+    <h2>Memória de cálculo</h2>
+    <div class="duas">
+      <div><h3>Do bruto ao que fica com você</h3><table id="tabelaLiquido"></table></div>
+      <div><h3>Do bruto ao custo do contratante</h3><table id="tabelaCusto"></table></div>
+    </div>
+  </section>
+
+  <section class="base">
+    <h2>Base legal</h2>
+    <ul id="leis"></ul>
+    <h2>O que esta calculadora não resolve</h2>
+    <ul>
+      <li>As regras de ISS variam por município. Confirme se a sua cidade cobra taxa anual ou percentual e se o contratante é obrigado a reter.</li>
+      <li>Não há norma expressa sobre CBS e IBS na base do ISS, do INSS e do imposto de renda. A calculadora os deixa fora, porque são cobrados por fora do preço.</li>
+      <li>O redutor de compras públicas foi fixado pelo Senado apenas para a CBS. O programa oficial da Receita o aplica também ao IBS, o que reduz o total em cerca de R$ 2,78 a cada R$ 10.000,00.</li>
+      <li>Créditos de CBS e IBS sobre as suas despesas não são considerados. Eles podem diminuir o valor que você recolhe.</li>
+      <li>O contratante pode arredondar de outra forma e chegar a uma diferença de um centavo por tributo.</li>
+      <li>Ficam fora: contratação por pessoa física, entidade beneficente isenta, organismo internacional, empresa do Simples Nacional e instituição financeira.</li>
+    </ul>
+  </section>
+</main>
+
+<footer><div class="miolo">
+  <p>Simulação informativa. Não substitui a análise de um profissional nem as orientações da Receita Federal e do seu município. Nenhum dado digitado sai do seu navegador.</p>
+  <p>Parâmetros legais conferidos em <span id="atualizado"></span>. © Luciano Victor.</p>
+</div></footer>
+
+<script src="js/parametros.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
