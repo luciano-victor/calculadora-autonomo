@@ -43,6 +43,7 @@ button:hover{background:var(--papel2)}
 .trio{margin:0 0 30px;border-top:1px solid var(--bronze-claro)}
 .trio div{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid #35496a}
 .trio dt{line-height:1.35}.trio dd{margin:0;flex:none;font-weight:600;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trio .soma{border-bottom-color:var(--bronze-claro)}.trio .soma dt{font-weight:700}.trio .soma dd{font-weight:700;font-size:23px}
 .trio small{display:block;color:#c3cbd7;font-size:13.5px;font-weight:400}
 .resultado h2{font-size:19px;margin-bottom:14px}
 .barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14.5px;margin-bottom:11px;font-variant-numeric:tabular-nums}
@@ -64,5 +65,5 @@ tr.soma td{border-top:2px solid var(--navy);border-bottom:0;font-weight:700;font
 a{color:var(--bronze-esc);text-underline-offset:3px}
 footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;border-bottom:6px solid var(--bronze)}footer p+p{margin-top:8px}footer p{max-width:90ch}
 @media(max-width:820px){.quadro,.duas{grid-template-columns:minmax(0,1fr)}form{padding:22px 18px}.resultado{padding:26px 18px}}
-@media(max-width:440px){.trio dd{font-size:17px}.par{grid-template-columns:minmax(0,1fr)}.nome{font-size:18px}.assinatura{font-size:9px}}
+@media(max-width:440px){.trio dd{font-size:17px}.trio .soma dd{font-size:20px}.par{grid-template-columns:minmax(0,1fr)}.nome{font-size:18px}.assinatura{font-size:9px}}
 @media print{form,#copiar,.base{display:none}.quadro{display:block}.resultado{background:none;color:var(--navy)}.rotulo,.trio small{color:var(--mudo)}}

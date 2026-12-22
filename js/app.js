@@ -71,16 +71,23 @@
 
   function desenhar(r, e, sentido) {
     const v = r.vigencia, a = r.consumo.aliquotas, temFixo = e.iss.modo === 'fixo' && r.provisaoIss > 0n;
-    $('rotuloPrincipal').textContent = sentido === 'liquido' ? 'Valor bruto do contrato' : 'Líquido que fica com você';
+    $('rotuloPrincipal').textContent = sentido === 'liquido' ? 'Valor bruto do consultor' : 'Líquido que fica com você';
     $('principal').textContent = reais(sentido === 'liquido' ? r.bruto : r.liquidoFinal);
 
+    // Primeiro o gasto do contratante, parcela a parcela; depois o que chega ao consultor.
     const trio = [];
+    if (sentido === 'bruto') trio.push(['Valor bruto do consultor', 'Honorário, antes das retenções', r.bruto]);
+    trio.push(['INSS patronal', pct(v.inss.patronal) + ' sobre o bruto, pago à parte pelo contratante', r.patronal]);
+    trio.push(['Valor total do gasto', 'Honorário bruto + INSS patronal', r.gastoTotal, true]);
+    if (r.consumo.total > 0n) trio.push(['Gasto total com CBS e IBS', 'Acrescenta ' + reais(r.consumo.total) + ' de CBS e IBS', r.custoContratante]);
     if (sentido === 'liquido') trio.push(['Líquido que fica com você', temFixo ? 'Já separada a parcela mensal do ISS' : '', r.liquidoFinal]);
-    else trio.push(['Valor bruto do contrato', '', r.bruto]);
     if (r.consumo.total > 0n) trio.push(['Valor da nota', 'Bruto mais CBS e IBS', r.bruto + r.consumo.total]);
     trio.push(['Depósito na sua conta', r.consumo.total > 0n ? 'Inclui ' + reais(r.consumo.total) + ' de CBS e IBS, que você recolhe' : temFixo ? 'Inclui ' + reais(r.provisaoIss) + ' para o ISS anual' : 'Após as retenções', r.deposito]);
-    trio.push(['Custo total do contratante', 'Com INSS patronal' + (r.consumo.total > 0n ? ', CBS e IBS' : ''), r.custoContratante]);
-    $('trio').replaceChildren(...trio.map(([t, s, val]) => cel('div', null, [cel('dt', t, s ? [cel('small', s)] : []), cel('dd', reais(val))])));
+    $('trio').replaceChildren(...trio.map(([t, s, val, soma]) => {
+      const d = cel('div', null, [cel('dt', t, s ? [cel('small', s)] : []), cel('dd', reais(val))]);
+      if (soma) d.className = 'soma';
+      return d;
+    }));
 
     const partes = [['Líquido do consultor', r.liquidoFinal], ['INSS patronal', r.patronal], ['INSS retido', r.inss.valor], ['Imposto de renda', r.irrf.valor],
       ['ISS', r.issRetido + r.provisaoIss], ['CBS e IBS', r.consumo.total]].filter((x) => x[1] > 0n);
@@ -109,12 +116,13 @@
     const ibs = r.consumo.ibsEstadual + r.consumo.ibsMunicipal;
     const quemFica = { estado: ' Vai todo para o Estado contratante.', municipio: ' Vai todo para o município contratante.', outro: ' Metade do Estado, metade do município.', uniao: '' }[e.contratante];
     linhas($('tabelaCusto'), [
-      ['Valor bruto', '', reais(r.bruto)],
+      ['Valor bruto do consultor', '', reais(r.bruto)],
+      ['INSS patronal', pct(v.inss.patronal) + ' sobre o valor bruto, sem teto.', '+ ' + reais(r.patronal)],
       !a && ['CBS e IBS', semConsumo, reais(0n)],
+      ['Valor total do gasto', 'Honorário bruto + INSS patronal.', reais(r.gastoTotal), true],
       a && ['CBS', notaCbs, '+ ' + reais(r.consumo.cbs)],
       a && e.contratante !== 'uniao' && ['IBS', 'Alíquota efetiva de ' + aliquota4(a.ibsEstadual + a.ibsMunicipal) + '.' + quemFica, '+ ' + reais(ibs)],
-      ['INSS patronal', pct(v.inss.patronal) + ' sobre o valor bruto, sem teto.', '+ ' + reais(r.patronal)],
-      ['Custo total do contratante', '', reais(r.custoContratante), true]
+      a && ['Gasto total com CBS e IBS', '', reais(r.custoContratante), true]
     ]);
 
     const avisos = [];

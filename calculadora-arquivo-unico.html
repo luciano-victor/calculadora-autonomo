@@ -56,6 +56,7 @@ button:hover{background:var(--papel2)}
 .trio{margin:0 0 30px;border-top:1px solid var(--bronze-claro)}
 .trio div{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid #35496a}
 .trio dt{line-height:1.35}.trio dd{margin:0;flex:none;font-weight:600;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trio .soma{border-bottom-color:var(--bronze-claro)}.trio .soma dt{font-weight:700}.trio .soma dd{font-weight:700;font-size:23px}
 .trio small{display:block;color:#c3cbd7;font-size:13.5px;font-weight:400}
 .resultado h2{font-size:19px;margin-bottom:14px}
 .barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14.5px;margin-bottom:11px;font-variant-numeric:tabular-nums}
@@ -77,7 +78,7 @@ tr.soma td{border-top:2px solid var(--navy);border-bottom:0;font-weight:700;font
 a{color:var(--bronze-esc);text-underline-offset:3px}
 footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;border-bottom:6px solid var(--bronze)}footer p+p{margin-top:8px}footer p{max-width:90ch}
 @media(max-width:820px){.quadro,.duas{grid-template-columns:minmax(0,1fr)}form{padding:22px 18px}.resultado{padding:26px 18px}}
-@media(max-width:440px){.trio dd{font-size:17px}.par{grid-template-columns:minmax(0,1fr)}.nome{font-size:18px}.assinatura{font-size:9px}}
+@media(max-width:440px){.trio dd{font-size:17px}.trio .soma dd{font-size:20px}.par{grid-template-columns:minmax(0,1fr)}.nome{font-size:18px}.assinatura{font-size:9px}}
 @media print{form,#copiar,.base{display:none}.quadro{display:block}.resultado{background:none;color:var(--navy)}.rotulo,.trio small{color:var(--mudo)}}
 </style>
 </head>
@@ -162,7 +163,7 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
     <section class="resultado" aria-live="polite" aria-label="Resultado">
       <p id="mensagem" class="mensagem" hidden></p>
       <div id="painel">
-        <p class="rotulo" id="rotuloPrincipal">Valor bruto do contrato</p>
+        <p class="rotulo" id="rotuloPrincipal">Valor bruto do consultor</p>
         <p class="principal" id="principal"></p>
         <dl class="trio" id="trio"></dl>
         <h2>Composição do custo para o contratante</h2>
@@ -421,6 +422,7 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
       consumo: cons,
       deposito: honorarioRecebido + cons.total,            // CBS/IBS transitam pela conta e são recolhidos pelo consultor
       patronal,
+      gastoTotal: bruto + patronal,                        // honorário mais INSS patronal, sem CBS e IBS
       custoContratante: bruto + cons.total + patronal,
       abaixoDoMinimo: e.baseInssOutrasFontes + e.jaPagoNoMes + bruto < centavos(v.inss.salarioMinimo)
     };
@@ -537,16 +539,23 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
 
   function desenhar(r, e, sentido) {
     const v = r.vigencia, a = r.consumo.aliquotas, temFixo = e.iss.modo === 'fixo' && r.provisaoIss > 0n;
-    $('rotuloPrincipal').textContent = sentido === 'liquido' ? 'Valor bruto do contrato' : 'Líquido que fica com você';
+    $('rotuloPrincipal').textContent = sentido === 'liquido' ? 'Valor bruto do consultor' : 'Líquido que fica com você';
     $('principal').textContent = reais(sentido === 'liquido' ? r.bruto : r.liquidoFinal);
 
+    // Primeiro o gasto do contratante, parcela a parcela; depois o que chega ao consultor.
     const trio = [];
+    if (sentido === 'bruto') trio.push(['Valor bruto do consultor', 'Honorário, antes das retenções', r.bruto]);
+    trio.push(['INSS patronal', pct(v.inss.patronal) + ' sobre o bruto, pago à parte pelo contratante', r.patronal]);
+    trio.push(['Valor total do gasto', 'Honorário bruto + INSS patronal', r.gastoTotal, true]);
+    if (r.consumo.total > 0n) trio.push(['Gasto total com CBS e IBS', 'Acrescenta ' + reais(r.consumo.total) + ' de CBS e IBS', r.custoContratante]);
     if (sentido === 'liquido') trio.push(['Líquido que fica com você', temFixo ? 'Já separada a parcela mensal do ISS' : '', r.liquidoFinal]);
-    else trio.push(['Valor bruto do contrato', '', r.bruto]);
     if (r.consumo.total > 0n) trio.push(['Valor da nota', 'Bruto mais CBS e IBS', r.bruto + r.consumo.total]);
     trio.push(['Depósito na sua conta', r.consumo.total > 0n ? 'Inclui ' + reais(r.consumo.total) + ' de CBS e IBS, que você recolhe' : temFixo ? 'Inclui ' + reais(r.provisaoIss) + ' para o ISS anual' : 'Após as retenções', r.deposito]);
-    trio.push(['Custo total do contratante', 'Com INSS patronal' + (r.consumo.total > 0n ? ', CBS e IBS' : ''), r.custoContratante]);
-    $('trio').replaceChildren(...trio.map(([t, s, val]) => cel('div', null, [cel('dt', t, s ? [cel('small', s)] : []), cel('dd', reais(val))])));
+    $('trio').replaceChildren(...trio.map(([t, s, val, soma]) => {
+      const d = cel('div', null, [cel('dt', t, s ? [cel('small', s)] : []), cel('dd', reais(val))]);
+      if (soma) d.className = 'soma';
+      return d;
+    }));
 
     const partes = [['Líquido do consultor', r.liquidoFinal], ['INSS patronal', r.patronal], ['INSS retido', r.inss.valor], ['Imposto de renda', r.irrf.valor],
       ['ISS', r.issRetido + r.provisaoIss], ['CBS e IBS', r.consumo.total]].filter((x) => x[1] > 0n);
@@ -575,12 +584,13 @@ footer{background:var(--navy);color:#d8dde5;font-size:14px;padding-block:26px;bo
     const ibs = r.consumo.ibsEstadual + r.consumo.ibsMunicipal;
     const quemFica = { estado: ' Vai todo para o Estado contratante.', municipio: ' Vai todo para o município contratante.', outro: ' Metade do Estado, metade do município.', uniao: '' }[e.contratante];
     linhas($('tabelaCusto'), [
-      ['Valor bruto', '', reais(r.bruto)],
+      ['Valor bruto do consultor', '', reais(r.bruto)],
+      ['INSS patronal', pct(v.inss.patronal) + ' sobre o valor bruto, sem teto.', '+ ' + reais(r.patronal)],
       !a && ['CBS e IBS', semConsumo, reais(0n)],
+      ['Valor total do gasto', 'Honorário bruto + INSS patronal.', reais(r.gastoTotal), true],
       a && ['CBS', notaCbs, '+ ' + reais(r.consumo.cbs)],
       a && e.contratante !== 'uniao' && ['IBS', 'Alíquota efetiva de ' + aliquota4(a.ibsEstadual + a.ibsMunicipal) + '.' + quemFica, '+ ' + reais(ibs)],
-      ['INSS patronal', pct(v.inss.patronal) + ' sobre o valor bruto, sem teto.', '+ ' + reais(r.patronal)],
-      ['Custo total do contratante', '', reais(r.custoContratante), true]
+      a && ['Gasto total com CBS e IBS', '', reais(r.custoContratante), true]
     ]);
 
     const avisos = [];

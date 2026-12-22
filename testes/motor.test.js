@@ -120,5 +120,6 @@ test('Preço que já inclui CBS e IBS', () => {
 test('Identidades contábeis', () => {
   const r = M.calcular(R('12345.67'), { ...base27, iss: { modo: 'percentual', aliquota: M.taxa('3') } }, P);
   assert.equal(r.bruto, r.honorarioRecebido + r.inss.valor + r.irrf.valor + r.issRetido);
-  assert.equal(r.custoContratante, r.bruto + r.consumo.total + r.patronal);
+  assert.equal(r.gastoTotal, r.bruto + r.patronal);
+  assert.equal(r.custoContratante, r.gastoTotal + r.consumo.total);
 });

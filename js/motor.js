@@ -151,6 +151,7 @@
       consumo: cons,
       deposito: honorarioRecebido + cons.total,            // CBS/IBS transitam pela conta e são recolhidos pelo consultor
       patronal,
+      gastoTotal: bruto + patronal,                        // honorário mais INSS patronal, sem CBS e IBS
       custoContratante: bruto + cons.total + patronal,
       abaixoDoMinimo: e.baseInssOutrasFontes + e.jaPagoNoMes + bruto < centavos(v.inss.salarioMinimo)
     };
